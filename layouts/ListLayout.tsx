@@ -42,10 +42,10 @@ export default function ListLayout({
         <Header title={title}>
           <div className='relative max-w-lg'>
             <input
-              aria-label='Search articles'
+              aria-label={f.list_layout_input_aria_label_1 ?? 'Search articles'}
               type='text'
               onChange={({ target }) => setSearchValue(target.value)}
-              placeholder='Search articles'
+              placeholder={f.list_layout_input_placeholder_1 ?? 'Search articles'}
               className='block w-full rounded-md border border-gray-200 bg-white px-4 py-2 text-gray-900 focus:border-primary-500 focus:ring-primary-500 dark:border-gray-900 dark:bg-gray-800 dark:text-gray-100'
             />
             <svg
