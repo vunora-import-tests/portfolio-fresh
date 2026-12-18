@@ -3,26 +3,29 @@ import { useRandomColorPair } from '@/lib/hooks/useRandomColorPair';
 import { memo } from 'react';
 import { RoughNotation } from 'react-rough-notation';
 import { AuthorFrontMatter } from 'types/AuthorFrontMatter';
+import { fetchPage, useFields, readVunoraVisitorId } from '../lib/vunora';
 
 interface BannerProps {
   frontMatter: AuthorFrontMatter;
 }
 
 function Banner(props: BannerProps): React.ReactElement {
+  const { data: cmsPage } = fetchPage('index', { visitorId: readVunoraVisitorId() });
+  const f = useFields(cmsPage);
   const { frontMatter } = props;
   const [aboutColor, contactColor] = useRandomColorPair();
 
   return (
     <div className='fade-in banner flex flex-1 flex-col justify-center px-6 py-10 dark:text-white lg:px-10'>
       <h1 className='text-3xl font-bold dark:text-white lg:text-5xl'>
-        Hi, I am {frontMatter.shortname}
+        {f.banner_heading_1 ?? 'Hi, I am'} {frontMatter.shortname}
       </h1>
       <p className='my-2 text-lg lg:my-4 lg:text-2xl'>
         {frontMatter.occupation}
       </p>
       <p className='font-light lg:text-xl'>
-        Read more
-        <Link className='ml-2 mr-2 font-normal text-black' href='/about'>
+        {f.banner_para_3 ?? 'Read more'}
+        <Link className='ml-2 mr-2 font-normal text-black' href={f.banner_link_href_1 ?? '/about'}>
           <RoughNotation
             show
             type='highlight'
@@ -30,11 +33,11 @@ function Banner(props: BannerProps): React.ReactElement {
             animationDuration={2000}
             color={aboutColor}
           >
-            about me
+            {f.banner_text_1 ?? 'about me'}
           </RoughNotation>
         </Link>
-        or
-        <Link className='ml-2 font-normal text-black' href='/contact'>
+        {f.banner_para_2 ?? 'or'}
+        <Link className='ml-2 font-normal text-black' href={f.banner_link_href_2 ?? '/contact'}>
           <RoughNotation
             show
             type='highlight'
@@ -42,7 +45,7 @@ function Banner(props: BannerProps): React.ReactElement {
             animationDuration={2000}
             color={contactColor}
           >
-            contact me
+            {f.banner_text_2 ?? 'contact me'}
           </RoughNotation>
         </Link>
       </p>

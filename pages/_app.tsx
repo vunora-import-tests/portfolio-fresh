@@ -21,6 +21,7 @@ import LayoutWrapper from '@/components/LayoutWrapper';
 import siteMetadata from '@/data/siteMetadata';
 
 import { GeistProvider } from '@geist-ui/core';
+import { VunoraSiteCode } from '../components/vunora-site-code';
 
 const isDevelopment = process.env.NODE_ENV === 'development';
 const isSocket = process.env.SOCKET;
@@ -35,7 +36,7 @@ export default function App({ Component, pageProps }: AppProps) {
       <Analytics />
       <GeistProviderWithTheme>
         <LayoutWrapper>
-          <Component {...pageProps} />
+          <><VunoraSiteCode slot="head" /><Component {...pageProps} /><VunoraSiteCode slot="body-end" /></>
         </LayoutWrapper>
       </GeistProviderWithTheme>
     </ThemeProvider>

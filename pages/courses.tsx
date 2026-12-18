@@ -3,20 +3,22 @@ import { Header } from '@/components/Form';
 import { PageSEO } from '@/components/SEO';
 import siteMetadata from '@/data/siteMetadata';
 import config from 'config';
+import { fetchPage, useFields, readVunoraVisitorId, VunoraSections, type VunoraSectionMap } from '../lib/vunora';
 
 export default function Courses(): React.ReactElement {
-  return (
-    <>
-      <PageSEO
-        title={`Courses - ${siteMetadata.author}`}
-        description={siteMetadata.description}
-      />
-      <div className='fade-in divide-y-2 divide-gray-100 dark:divide-gray-800'>
-        <Header
-          title='Courses'
-          subtitle="Free and open-source courses I've built, I hope they provide a positive learning experience"
+  const { data: cmsPage } = fetchPage('courses', { visitorId: readVunoraVisitorId() });
+  const f = useFields(cmsPage);
+  const sections: VunoraSectionMap = {
+    header: (f) => (
+      /* vunora-anchor: fragment[0]/div[0]/header[0] */
+      <Header
+          title={f.header_title_1 ?? 'Courses'}
+          subtitle={f.header_subtitle_1 ?? 'Free and open-source courses I\'ve built, I hope they provide a positive learning experience'}
         />
-        <div className='container py-12'>
+    ),
+    section: (f) => (
+      /* vunora-anchor: fragment[0]/div[0]/div[0] */
+      <div className='container py-12'>
           <div className='-m-4 flex flex-wrap'>
             {config.courses.map(({ slug, title, description, banner }) => (
               <Card
@@ -29,6 +31,16 @@ export default function Courses(): React.ReactElement {
             ))}
           </div>
         </div>
+    ),
+  }
+  return (
+    <>
+      <PageSEO
+        title={`Courses - ${siteMetadata.author}`}
+        description={siteMetadata.description}
+      />
+      <div className='fade-in divide-y-2 divide-gray-100 dark:divide-gray-800'>
+        <VunoraSections page={cmsPage} fields={f} sections={sections} fallback={['header', 'section']} />
       </div>
     </>
   );

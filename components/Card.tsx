@@ -1,7 +1,10 @@
 import Image from 'next/image';
 import Link from './Link';
+import { fetchSharedBlock, useSharedFields } from '../lib/vunora';
 
 function Card({ title, description, banner, href }): React.ReactElement {
+  const sb = fetchSharedBlock('fdb0822182816651');
+  const f = useSharedFields(sb.data);
   const image = (
     <Image
       alt={title}
@@ -46,7 +49,7 @@ function Card({ title, description, banner, href }): React.ReactElement {
               className='text-base font-medium leading-6 text-primary-500 hover:text-primary-600 dark:hover:text-primary-400'
               aria-label={`Link to ${title}`}
             >
-              Learn more &rarr;
+              {f.text_1 ?? 'Learn more →'}
             </Link>
           )}
         </div>

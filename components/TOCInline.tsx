@@ -1,5 +1,6 @@
 import { Collapse } from '@geist-ui/core';
 import { Toc } from 'types/Toc';
+import { fetchPage, useFields, readVunoraVisitorId } from '../lib/vunora';
 
 interface TOCInlineProps {
   toc: Toc;
@@ -33,6 +34,8 @@ const TOCInline = ({
   asDisclosure = false,
   exclude = '',
 }: TOCInlineProps) => {
+  const { data: cmsPage } = fetchPage('about', { visitorId: readVunoraVisitorId() });
+  const f = useFields(cmsPage);
   const re = Array.isArray(exclude)
     ? new RegExp('^(' + exclude.join('|') + ')$', 'i')
     : new RegExp('^(' + exclude + ')$', 'i');
@@ -60,7 +63,7 @@ const TOCInline = ({
   );
 
   const title: any = (
-    <span className='font-bold dark:text-white'>Table of Contents</span>
+    <span className='font-bold dark:text-white'>{f.toc_inline_text_1 ?? 'Table of Contents'}</span>
   );
 
   const renderTOC = toc.length >= 1;

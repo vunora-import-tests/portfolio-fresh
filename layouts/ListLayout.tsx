@@ -6,6 +6,7 @@ import formatDate from '@/lib/utils/formatDate';
 import { ComponentProps, useState } from 'react';
 import { BsFilterLeft as FilterIcon } from 'react-icons/bs';
 import { PostFrontMatter } from 'types/PostFrontMatter';
+import { fetchPage, useFields, readVunoraVisitorId } from '../lib/vunora';
 
 interface Props {
   posts: PostFrontMatter[];
@@ -20,6 +21,8 @@ export default function ListLayout({
   initialDisplayPosts = [],
   pagination,
 }: Props) {
+  const { data: cmsPage } = fetchPage('blog', { visitorId: readVunoraVisitorId() });
+  const f = useFields(cmsPage);
   const [searchValue, setSearchValue] = useState('');
   const filteredBlogPosts = posts.filter(frontMatter => {
     const searchContent =
@@ -70,7 +73,7 @@ export default function ListLayout({
 
         <ul>
           {!filteredBlogPosts.length && (
-            <p className='mt-8 text-center'>No posts found</p>
+            <p className='mt-8 text-center'>{f.list_layout_para_1 ?? 'No posts found'}</p>
           )}
           {displayPosts.map(frontMatter => {
             const { slug, date, title, summary, tags } = frontMatter;
@@ -78,7 +81,7 @@ export default function ListLayout({
               <li key={slug} className='py-4'>
                 <article className='space-y-2 xl:grid xl:grid-cols-4 xl:items-baseline xl:space-y-0'>
                   <dl>
-                    <dt className='sr-only'>Published on</dt>
+                    <dt className='sr-only'>{f.list_layout_text_1 ?? 'Published on'}</dt>
                     <dd className='text-base font-medium leading-6 text-gray-500 dark:text-gray-400'>
                       <time dateTime={date}>{formatDate(date)}</time>
                     </dd>
