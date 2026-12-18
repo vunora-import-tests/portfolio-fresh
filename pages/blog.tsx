@@ -5,6 +5,7 @@ import { PageSEO } from '@/components/SEO';
 import { GetStaticProps, InferGetStaticPropsType } from 'next';
 import { ComponentProps } from 'react';
 import { POSTS_PER_PAGE } from 'config';
+import { fetchPage, useFields, readVunoraVisitorId, VunoraSections, type VunoraSectionMap } from '../lib/vunora';
 
 export const getStaticProps: GetStaticProps<{
   posts: ComponentProps<typeof ListLayout>['posts'];
@@ -26,18 +27,27 @@ export default function Blog({
   initialDisplayPosts,
   pagination,
 }: InferGetStaticPropsType<typeof getStaticProps>) {
+  // Vunora: this page stays statically generated. The visitor variant arrives from the browser refetch below, so getStaticProps is left as you wrote it.
+  const { data: cmsPage } = fetchPage('blog', { visitorId: readVunoraVisitorId() });
+  const f = useFields(cmsPage);
+  const sections: VunoraSectionMap = {
+    list_layout: (f) => (
+      /* vunora-anchor: fragment[0]/listlayout[0] */
+      <ListLayout
+        posts={posts}
+        initialDisplayPosts={initialDisplayPosts}
+        pagination={pagination}
+        title={f.listlayout_title_1 ?? 'Blog'}
+      />
+    ),
+  }
   return (
     <>
       <PageSEO
         title={`Blog - ${siteMetadata.author}`}
         description={siteMetadata.description}
       />
-      <ListLayout
-        posts={posts}
-        initialDisplayPosts={initialDisplayPosts}
-        pagination={pagination}
-        title='Blog'
-      />
+      <VunoraSections page={cmsPage} fields={f} sections={sections} fallback={['list_layout']} />
     </>
   );
 }

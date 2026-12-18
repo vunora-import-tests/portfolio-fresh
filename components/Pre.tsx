@@ -1,10 +1,13 @@
 import { useState, useRef, ReactNode } from 'react';
+import { fetchPage, useFields, readVunoraVisitorId } from '../lib/vunora';
 
 interface Props {
   children: ReactNode;
 }
 
 const Pre = ({ children }: Props) => {
+  const { data: cmsPage } = fetchPage('about', { visitorId: readVunoraVisitorId() });
+  const f = useFields(cmsPage);
   const textInput = useRef(null);
   const [hovered, setHovered] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -33,7 +36,7 @@ const Pre = ({ children }: Props) => {
     >
       {hovered && (
         <button
-          aria-label='Copy code'
+          aria-label={f.pre_button_aria_label_1 ?? 'Copy code'}
           type='button'
           className={`absolute right-2 top-2 h-8 w-8 rounded border-2 bg-gray-700 p-1 dark:bg-gray-800 ${
             copied

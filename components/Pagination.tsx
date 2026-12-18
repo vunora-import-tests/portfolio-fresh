@@ -1,4 +1,5 @@
 import Link from '@/components/Link';
+import { fetchPage, useFields, readVunoraVisitorId } from '../lib/vunora';
 
 interface Props {
   totalPages: number;
@@ -11,6 +12,8 @@ export default function Pagination({
   currentPage,
   type = 'blog',
 }: Props) {
+  const { data: cmsPage } = fetchPage('blog', { visitorId: readVunoraVisitorId() });
+  const f = useFields(cmsPage);
   const prevPage = currentPage - 1 > 0;
   const nextPage = currentPage + 1 <= totalPages;
 
@@ -22,7 +25,7 @@ export default function Pagination({
             className='cursor-auto disabled:opacity-50'
             disabled={!prevPage}
           >
-            Previous
+            {f.pagination_button_label_1 ?? 'Previous'}
           </button>
         )}
         {prevPage && (
@@ -33,23 +36,23 @@ export default function Pagination({
                 : `/${type}/page/${currentPage - 1}`
             }
           >
-            <button>Previous</button>
+            <button>{f.pagination_button_label_2 ?? 'Previous'}</button>
           </Link>
         )}
         <span>
-          {currentPage} of {totalPages}
+          {currentPage} {f.pagination_text_1 ?? 'of'} {totalPages}
         </span>
         {!nextPage && (
           <button
             className='cursor-auto disabled:opacity-50'
             disabled={!nextPage}
           >
-            Next
+            {f.pagination_button_label_3 ?? 'Next'}
           </button>
         )}
         {nextPage && (
           <Link href={`/${type}/page/${currentPage + 1}`}>
-            <button>Next</button>
+            <button>{f.pagination_button_label_4 ?? 'Next'}</button>
           </Link>
         )}
       </nav>
